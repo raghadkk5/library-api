@@ -13,10 +13,16 @@ class CategoryController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $categories=Category::query()->withCount('books')->latest()->get();
-        return $this->successResponse($categories);
+        $query =Category::query()->withCount('books');
+
+        if($request->filled('search')) {
+            $search = $request->string('search')->toString();
+            $query->where('name', 'like', "%{$search}%");
+        }
+        $categories = $query->latest()->grt();
+        return $this->successResponse($categories,'Categories retrieved successfully');
     }
 
     /**

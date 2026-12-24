@@ -25,7 +25,10 @@ class BookController extends Controller
             $search = $request->string('search')->toString();
             $query->where(function ($q) use ($search){
                 $q->where('title','like',"%{$search}%")
-                ->orWhere('author','like',"%{$search}%");
+                ->orWhere('author','like',"%{$search}%")
+                ->orwhereHas('category',function ($cat) use ($search){
+                    $cat->where('name','like',"%{$search}%");
+                });
             });
         }
         if($request->boolean('available')){
