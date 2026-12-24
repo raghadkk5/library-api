@@ -1,3 +1,9 @@
+<?php
+namespace App\Traits;
+trait ApiResponseTrait
+{ 
+
+
 protected function successResponse($data=null, string $message = 'Success',int $statusCode = 200)
     {
         return response()->json([
@@ -11,7 +17,8 @@ protected function successResponse($data=null, string $message = 'Success',int $
     {
         return response()->json([
             'status' => false,
-            'message' => $message
+            'message' => $message,
             'errors'=> $errors
         ], $statusCode);
     }
+}
