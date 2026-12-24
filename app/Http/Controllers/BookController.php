@@ -26,7 +26,7 @@ class BookController extends Controller
             $query->where(function ($q) use ($search){
                 $q->where('title','like',"%{$search}%")
                 ->orWhere('author','like',"%{$search}%")
-                ->orwhereHas('category',function ($cat) use ($search){
+                ->orWhereHas('category',function ($cat) use ($search){
                     $cat->where('name','like',"%{$search}%");
                 });
             });
