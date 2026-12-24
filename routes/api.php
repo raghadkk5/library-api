@@ -26,3 +26,10 @@ Route::prefix('admin')->group(function () {
     Route::match(['put','patch'], 'books/{book}', [\App\Http\Controllers\BookController::class, 'update']);
     Route::delete('books/{book}', [\App\Http\Controllers\BookController::class, 'destroy']);
 });
+
+
+    Route::get('favorites', [\App\Http\Controllers\FavoriteController::class, 'index']);
+    Route::post('favorites/{book}/toggle', [\App\Http\Controllers\FavoriteController::class, 'toggle']);
+
+    Route::get('notifications', [\App\Http\Controllers\NotificationController::class, 'index']);
+    Route::patch('notifications/{notification}/mark-as-read', [\App\Http\Controllers\NotificationController::class, 'markAsRead']);
