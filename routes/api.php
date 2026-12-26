@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ReportController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -33,3 +34,6 @@ Route::prefix('admin')->group(function () {
 
     Route::get('notifications', [\App\Http\Controllers\NotificationController::class, 'index']);
     Route::patch('notifications/{notification}/mark-as-read', [\App\Http\Controllers\NotificationController::class, 'markAsRead']);
+
+    Route::get('reports/orders',[ReportController::class, 'ordersReport']);
+    Route::get('reports/borrowed-books', [ReportController::class, 'borrowedBooksReport']);
