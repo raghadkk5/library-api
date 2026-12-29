@@ -31,7 +31,7 @@ class NotificationService
         } else if($daysLeft == 0){
             $message = "اليوم هو الموعد النهائي لإرجاع كتاب ({$bookTitle}).";
         }else{
-            $overdueDays = ads($daysLeft);
+            $overdueDays = abs($daysLeft);
             $message = " لقد تأخرت {$overdueDays}أيام عن موعد إرجاع كتاب ({$bookTitle}).";
         }
         Notification::create([

@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Traits\ApiResponseTrait;
-use Illuminate\Support\FacadesDB;
+use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
@@ -18,7 +18,7 @@ class ReportController extends Controller
         ]);
 
         $from = $validated['from_date'] . ' 00:00:00';
-        $to = $validated['to_date'] . '23:59:59';
+        $to = $validated['to_date'] . ' 23:59:59';
 
         $totalOrders = DB::table('orders')
         ->whereBetween('created_at',[$from,$to])
@@ -44,8 +44,8 @@ class ReportController extends Controller
             'from_date' => ['required','date'],
             'to_date' => ['required','date','after_or_equal:from_date'],
         ]);
-        $from = $validated['from_date'] . '00:00:00';
-        $to = $validated['to_date'] . '23:59:59';
+        $from = $validated['from_date'] . ' 00:00:00';
+        $to = $validated['to_date'] . ' 23:59:59';
 
         $totalBorrowedBooks = DB::table('order_items')
         ->join('orders','order_items.order_id', '=', 'orders.id')
@@ -63,7 +63,7 @@ class ReportController extends Controller
         ->get();
 
         return $this->successResponse([
-            'from-date' => $validated['from_date'],
+            'from_date' => $validated['from_date'],
             'to_date' => $validated['to_date'],
             'total_borrowed_books' =>(int) $totalBorrowedBooks,
             'top_borrowed_books' => $topBooks,

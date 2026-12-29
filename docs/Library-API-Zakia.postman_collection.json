@@ -1,0 +1,1775 @@
+{
+  "info": {
+    "name": "Library API - Zakia (Auth, Orders, Stock)",
+    "description": "Backend endpoints owned by Zakia. 1) Run Login (admin) or Login (borrower) first: the token is saved automatically. 2) Change `lang` to `ar` to get Arabic messages.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "lang",
+      "value": "en"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Creates a borrower account (role is always `user`) and returns a Sanctum token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sara Ahmad\",\n  \"phone\": \"0933333333\",\n  \"password\": \"secret123\",\n  \"location\": \"Damascus\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                },
+                "description": "Creates a borrower account (role is always `user`) and returns a Sanctum token.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Sara Ahmad\",\n  \"phone\": \"0933333333\",\n  \"password\": \"secret123\",\n  \"location\": \"Damascus\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Account created successfully.\",\n  \"data\": {\n    \"user\": {\n      \"id\": 3,\n      \"name\": \"Sara Ahmad\",\n      \"phone\": \"0933333333\",\n      \"role\": \"user\",\n      \"location\": \"Damascus\",\n      \"avatar_url\": null,\n      \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n    },\n    \"token\": \"1|abc123...\"\n  }\n}"
+            },
+            {
+              "name": "422 Phone already used",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                },
+                "description": "Creates a borrower account (role is always `user`) and returns a Sanctum token.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Sara Ahmad\",\n  \"phone\": \"0933333333\",\n  \"password\": \"secret123\",\n  \"location\": \"Damascus\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": false,\n  \"message\": \"The phone number has already been taken.\",\n  \"errors\": {\n    \"phone\": [\n      \"The phone number has already been taken.\"\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.token) { pm.collectionVariables.set('token', json.data.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (borrower)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Works for both admin and borrower. Saves the token in the `token` variable.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0900000002\",\n  \"password\": \"user1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                },
+                "description": "Works for both admin and borrower. Saves the token in the `token` variable.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phone\": \"0900000002\",\n  \"password\": \"user1234\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Logged in successfully.\",\n  \"data\": {\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Test Borrower\",\n      \"phone\": \"0900000002\",\n      \"role\": \"user\",\n      \"location\": \"Damascus, Mazzeh\",\n      \"avatar_url\": null,\n      \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n    },\n    \"token\": \"2|def456...\"\n  }\n}"
+            },
+            {
+              "name": "401 Wrong credentials",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                },
+                "description": "Works for both admin and borrower. Saves the token in the `token` variable.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phone\": \"0900000002\",\n  \"password\": \"user1234\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": false,\n  \"message\": \"The phone number or password is incorrect.\",\n  \"errors\": null\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.token) { pm.collectionVariables.set('token', json.data.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Saves the admin token in the `token` variable.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0900000001\",\n  \"password\": \"admin1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                },
+                "description": "Saves the admin token in the `token` variable.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phone\": \"0900000001\",\n  \"password\": \"admin1234\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Logged in successfully.\",\n  \"data\": {\n    \"user\": {\n      \"id\": 1,\n      \"name\": \"Library Admin\",\n      \"phone\": \"0900000001\",\n      \"role\": \"admin\",\n      \"location\": null,\n      \"avatar_url\": null,\n      \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n    },\n    \"token\": \"3|ghi789...\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.token) { pm.collectionVariables.set('token', json.data.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            },
+            "description": "Deletes the token used for this request."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/logout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "logout"
+                  ]
+                },
+                "description": "Deletes the token used for this request."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Logged out successfully.\",\n  \"data\": null\n}"
+            },
+            {
+              "name": "401 Not logged in",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/logout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "logout"
+                  ]
+                },
+                "description": "Deletes the token used for this request."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": false,\n  \"message\": \"You must be logged in to access this resource.\",\n  \"errors\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Get profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/profile",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "profile"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Done successfully.\",\n  \"data\": {\n    \"id\": 2,\n    \"name\": \"Test Borrower\",\n    \"phone\": \"0900000002\",\n    \"role\": \"user\",\n    \"location\": \"Damascus, Mazzeh\",\n    \"avatar_url\": null,\n    \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "description": "Every field is optional. Use form-data because `avatar` is an image upload (jpg, jpeg, png, webp, max 2MB).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Test Borrower",
+                  "type": "text"
+                },
+                {
+                  "key": "location",
+                  "value": "Aleppo",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "newsecret123",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "avatar",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/profile",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "profile"
+                  ]
+                },
+                "description": "Every field is optional. Use form-data because `avatar` is an image upload (jpg, jpeg, png, webp, max 2MB).",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "name",
+                      "value": "Test Borrower",
+                      "type": "text"
+                    },
+                    {
+                      "key": "location",
+                      "value": "Aleppo",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "newsecret123",
+                      "type": "text",
+                      "disabled": true
+                    },
+                    {
+                      "key": "avatar",
+                      "type": "file",
+                      "src": [],
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Profile updated successfully.\",\n  \"data\": {\n    \"id\": 2,\n    \"name\": \"Test Borrower\",\n    \"phone\": \"0900000002\",\n    \"role\": \"user\",\n    \"location\": \"Aleppo\",\n    \"avatar_url\": \"http://localhost:8000/storage/avatars/xyz.jpg\",\n    \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n  }\n}"
+            },
+            {
+              "name": "422 Invalid image",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/profile",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "profile"
+                  ]
+                },
+                "description": "Every field is optional. Use form-data because `avatar` is an image upload (jpg, jpeg, png, webp, max 2MB).",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "name",
+                      "value": "Test Borrower",
+                      "type": "text"
+                    },
+                    {
+                      "key": "location",
+                      "value": "Aleppo",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "newsecret123",
+                      "type": "text",
+                      "disabled": true
+                    },
+                    {
+                      "key": "avatar",
+                      "type": "file",
+                      "src": [],
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": false,\n  \"message\": \"The profile picture must be an image.\",\n  \"errors\": {\n    \"avatar\": [\n      \"The profile picture must be an image.\"\n    ]\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders (borrower)",
+      "item": [
+        {
+          "name": "Create order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "description": "Prices come from the database. Stock is checked but NOT deducted. Every book has its own return_date (must be after today).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"Damascus, Mazzeh\",\n  \"payment_info\": \"Cash on delivery\",\n  \"items\": [\n    {\n      \"book_id\": 1,\n      \"quantity\": 2,\n      \"return_date\": \"2027-01-10\"\n    },\n    {\n      \"book_id\": 2,\n      \"quantity\": 1,\n      \"return_date\": \"2027-01-17\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                },
+                "description": "Prices come from the database. Stock is checked but NOT deducted. Every book has its own return_date (must be after today).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"location\": \"Damascus, Mazzeh\",\n  \"payment_info\": \"Cash on delivery\",\n  \"items\": [\n    {\n      \"book_id\": 1,\n      \"quantity\": 2,\n      \"return_date\": \"2027-01-10\"\n    },\n    {\n      \"book_id\": 2,\n      \"quantity\": 1,\n      \"return_date\": \"2027-01-17\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Order created successfully.\",\n  \"data\": {\n    \"id\": 1,\n    \"status\": \"preparing\",\n    \"payment_status\": \"unpaid\",\n    \"location\": \"Damascus, Mazzeh\",\n    \"payment_info\": \"Cash on delivery\",\n    \"total_price\": \"50.00\",\n    \"stock_deducted\": false,\n    \"items\": [\n      {\n        \"id\": 1,\n        \"book_id\": 1,\n        \"book\": {\n          \"id\": 1,\n          \"title\": \"Clean Code\",\n          \"author\": \"Robert C. Martin\",\n          \"category_id\": 1,\n          \"quantity\": 10,\n          \"price\": \"25.00\",\n          \"description\": \"Sample book for testing.\"\n        },\n        \"quantity\": 2,\n        \"unit_price\": \"25.00\",\n        \"return_date\": \"2027-01-10\"\n      }\n    ],\n    \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n  }\n}"
+            },
+            {
+              "name": "422 Not enough copies",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                },
+                "description": "Prices come from the database. Stock is checked but NOT deducted. Every book has its own return_date (must be after today).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"location\": \"Damascus, Mazzeh\",\n  \"payment_info\": \"Cash on delivery\",\n  \"items\": [\n    {\n      \"book_id\": 1,\n      \"quantity\": 2,\n      \"return_date\": \"2027-01-10\"\n    },\n    {\n      \"book_id\": 2,\n      \"quantity\": 1,\n      \"return_date\": \"2027-01-17\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": false,\n  \"message\": \"Book #1 does not have enough copies (available: 1).\",\n  \"errors\": {\n    \"items\": [\n      \"Book #1 does not have enough copies (available: 1).\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 Bad return date",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                },
+                "description": "Prices come from the database. Stock is checked but NOT deducted. Every book has its own return_date (must be after today).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"location\": \"Damascus, Mazzeh\",\n  \"payment_info\": \"Cash on delivery\",\n  \"items\": [\n    {\n      \"book_id\": 1,\n      \"quantity\": 2,\n      \"return_date\": \"2027-01-10\"\n    },\n    {\n      \"book_id\": 2,\n      \"quantity\": 1,\n      \"return_date\": \"2027-01-17\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": false,\n  \"message\": \"The return date must be a date after today.\",\n  \"errors\": {\n    \"items.0.return_date\": [\n      \"The return date must be a date after today.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "My orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/orders?status=preparing",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "preparing",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Paginated (15 per page). Optional filter: `status` = preparing | shipped | received."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/orders?status=preparing",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "preparing",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Paginated (15 per page). Optional filter: `status` = preparing | shipped | received."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Done successfully.\",\n  \"data\": {\n    \"current_page\": 1,\n    \"data\": [\n      {\n        \"id\": 1,\n        \"status\": \"preparing\",\n        \"payment_status\": \"unpaid\",\n        \"location\": \"Damascus, Mazzeh\",\n        \"payment_info\": \"Cash on delivery\",\n        \"total_price\": \"50.00\",\n        \"stock_deducted\": false,\n        \"items\": [\n          {\n            \"id\": 1,\n            \"book_id\": 1,\n            \"book\": {\n              \"id\": 1,\n              \"title\": \"Clean Code\",\n              \"author\": \"Robert C. Martin\",\n              \"category_id\": 1,\n              \"quantity\": 10,\n              \"price\": \"25.00\",\n              \"description\": \"Sample book for testing.\"\n            },\n            \"quantity\": 2,\n            \"unit_price\": \"25.00\",\n            \"return_date\": \"2027-01-10\"\n          }\n        ],\n        \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n      }\n    ],\n    \"first_page_url\": \"http://localhost:8000/api/orders?page=1\",\n    \"from\": 1,\n    \"last_page\": 1,\n    \"last_page_url\": \"http://localhost:8000/api/orders?page=1\",\n    \"links\": [],\n    \"next_page_url\": null,\n    \"path\": \"http://localhost:8000/api/orders\",\n    \"per_page\": 15,\n    \"prev_page_url\": null,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Order details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/orders/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "1"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/orders/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "1"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Done successfully.\",\n  \"data\": {\n    \"id\": 1,\n    \"status\": \"preparing\",\n    \"payment_status\": \"unpaid\",\n    \"location\": \"Damascus, Mazzeh\",\n    \"payment_info\": \"Cash on delivery\",\n    \"total_price\": \"50.00\",\n    \"stock_deducted\": false,\n    \"items\": [\n      {\n        \"id\": 1,\n        \"book_id\": 1,\n        \"book\": {\n          \"id\": 1,\n          \"title\": \"Clean Code\",\n          \"author\": \"Robert C. Martin\",\n          \"category_id\": 1,\n          \"quantity\": 10,\n          \"price\": \"25.00\",\n          \"description\": \"Sample book for testing.\"\n        },\n        \"quantity\": 2,\n        \"unit_price\": \"25.00\",\n        \"return_date\": \"2027-01-10\"\n      }\n    ],\n    \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n  }\n}"
+            },
+            {
+              "name": "404 Not yours / not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/orders/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "1"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": false,\n  \"message\": \"The requested resource was not found.\",\n  \"errors\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Confirm received",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/orders/1/receive",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "1",
+                "receive"
+              ]
+            },
+            "description": "The borrower confirms the order arrived. Only allowed when the order is `shipped`."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/orders/1/receive",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "1",
+                    "receive"
+                  ]
+                },
+                "description": "The borrower confirms the order arrived. Only allowed when the order is `shipped`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Order status updated successfully.\",\n  \"data\": {\n    \"id\": 1,\n    \"status\": \"received\",\n    \"payment_status\": \"paid\",\n    \"location\": \"Damascus, Mazzeh\",\n    \"payment_info\": \"Cash on delivery\",\n    \"total_price\": \"50.00\",\n    \"stock_deducted\": true,\n    \"items\": [\n      {\n        \"id\": 1,\n        \"book_id\": 1,\n        \"book\": {\n          \"id\": 1,\n          \"title\": \"Clean Code\",\n          \"author\": \"Robert C. Martin\",\n          \"category_id\": 1,\n          \"quantity\": 10,\n          \"price\": \"25.00\",\n          \"description\": \"Sample book for testing.\"\n        },\n        \"quantity\": 2,\n        \"unit_price\": \"25.00\",\n        \"return_date\": \"2027-01-10\"\n      }\n    ],\n    \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n  }\n}"
+            },
+            {
+              "name": "422 Not shipped yet",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/orders/1/receive",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "1",
+                    "receive"
+                  ]
+                },
+                "description": "The borrower confirms the order arrived. Only allowed when the order is `shipped`."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": false,\n  \"message\": \"The order status cannot change from \\\"preparing\\\" to \\\"received\\\".\",\n  \"errors\": {\n    \"status\": [\n      \"The order status cannot change from \\\"preparing\\\" to \\\"received\\\".\"\n    ]\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin - Orders",
+      "item": [
+        {
+          "name": "All orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/orders?status=shipped",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "shipped",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Admin only. Optional filter `status`."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/orders?status=shipped",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "orders"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "shipped",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Admin only. Optional filter `status`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Done successfully.\",\n  \"data\": {\n    \"current_page\": 1,\n    \"data\": [\n      {\n        \"id\": 1,\n        \"user\": {\n          \"id\": 2,\n          \"name\": \"Test Borrower\",\n          \"phone\": \"0900000002\",\n          \"role\": \"user\",\n          \"location\": \"Damascus, Mazzeh\",\n          \"avatar_url\": null,\n          \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n        },\n        \"status\": \"shipped\",\n        \"payment_status\": \"paid\",\n        \"location\": \"Damascus, Mazzeh\",\n        \"payment_info\": \"Cash on delivery\",\n        \"total_price\": \"50.00\",\n        \"stock_deducted\": true,\n        \"items\": [\n          {\n            \"id\": 1,\n            \"book_id\": 1,\n            \"book\": {\n              \"id\": 1,\n              \"title\": \"Clean Code\",\n              \"author\": \"Robert C. Martin\",\n              \"category_id\": 1,\n              \"quantity\": 10,\n              \"price\": \"25.00\",\n              \"description\": \"Sample book for testing.\"\n            },\n            \"quantity\": 2,\n            \"unit_price\": \"25.00\",\n            \"return_date\": \"2027-01-10\"\n          }\n        ],\n        \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n      }\n    ],\n    \"first_page_url\": \"http://localhost:8000/api/orders?page=1\",\n    \"from\": 1,\n    \"last_page\": 1,\n    \"last_page_url\": \"http://localhost:8000/api/orders?page=1\",\n    \"links\": [],\n    \"next_page_url\": null,\n    \"path\": \"http://localhost:8000/api/orders\",\n    \"per_page\": 15,\n    \"prev_page_url\": null,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "403 Borrower token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/orders?status=shipped",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "orders"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "shipped",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Admin only. Optional filter `status`."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": false,\n  \"message\": \"You are not allowed to access this resource.\",\n  \"errors\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Order details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/orders/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "orders",
+                "1"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/orders/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "orders",
+                    "1"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Done successfully.\",\n  \"data\": {\n    \"id\": 1,\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Test Borrower\",\n      \"phone\": \"0900000002\",\n      \"role\": \"user\",\n      \"location\": \"Damascus, Mazzeh\",\n      \"avatar_url\": null,\n      \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n    },\n    \"status\": \"preparing\",\n    \"payment_status\": \"unpaid\",\n    \"location\": \"Damascus, Mazzeh\",\n    \"payment_info\": \"Cash on delivery\",\n    \"total_price\": \"50.00\",\n    \"stock_deducted\": false,\n    \"items\": [\n      {\n        \"id\": 1,\n        \"book_id\": 1,\n        \"book\": {\n          \"id\": 1,\n          \"title\": \"Clean Code\",\n          \"author\": \"Robert C. Martin\",\n          \"category_id\": 1,\n          \"quantity\": 10,\n          \"price\": \"25.00\",\n          \"description\": \"Sample book for testing.\"\n        },\n        \"quantity\": 2,\n        \"unit_price\": \"25.00\",\n        \"return_date\": \"2027-01-10\"\n      }\n    ],\n    \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Change order status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/orders/1/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "orders",
+                "1",
+                "status"
+              ]
+            },
+            "description": "preparing -> shipped -> received, one step at a time. Moving to `shipped` deducts the stock (once).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"shipped\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/orders/1/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "orders",
+                    "1",
+                    "status"
+                  ]
+                },
+                "description": "preparing -> shipped -> received, one step at a time. Moving to `shipped` deducts the stock (once).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"shipped\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Order status updated successfully.\",\n  \"data\": {\n    \"id\": 1,\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Test Borrower\",\n      \"phone\": \"0900000002\",\n      \"role\": \"user\",\n      \"location\": \"Damascus, Mazzeh\",\n      \"avatar_url\": null,\n      \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n    },\n    \"status\": \"shipped\",\n    \"payment_status\": \"unpaid\",\n    \"location\": \"Damascus, Mazzeh\",\n    \"payment_info\": \"Cash on delivery\",\n    \"total_price\": \"50.00\",\n    \"stock_deducted\": true,\n    \"items\": [\n      {\n        \"id\": 1,\n        \"book_id\": 1,\n        \"book\": {\n          \"id\": 1,\n          \"title\": \"Clean Code\",\n          \"author\": \"Robert C. Martin\",\n          \"category_id\": 1,\n          \"quantity\": 10,\n          \"price\": \"25.00\",\n          \"description\": \"Sample book for testing.\"\n        },\n        \"quantity\": 2,\n        \"unit_price\": \"25.00\",\n        \"return_date\": \"2027-01-10\"\n      }\n    ],\n    \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n  }\n}"
+            },
+            {
+              "name": "422 Invalid transition",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/orders/1/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "orders",
+                    "1",
+                    "status"
+                  ]
+                },
+                "description": "preparing -> shipped -> received, one step at a time. Moving to `shipped` deducts the stock (once).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"shipped\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": false,\n  \"message\": \"The order status cannot change from \\\"shipped\\\" to \\\"shipped\\\".\",\n  \"errors\": {\n    \"status\": [\n      \"The order status cannot change from \\\"shipped\\\" to \\\"shipped\\\".\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Change payment status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/orders/1/payment-status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "orders",
+                "1",
+                "payment-status"
+              ]
+            },
+            "description": "unpaid | paid",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_status\": \"paid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{lang}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/orders/1/payment-status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "orders",
+                    "1",
+                    "payment-status"
+                  ]
+                },
+                "description": "unpaid | paid",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"payment_status\": \"paid\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Payment status updated successfully.\",\n  \"data\": {\n    \"id\": 1,\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Test Borrower\",\n      \"phone\": \"0900000002\",\n      \"role\": \"user\",\n      \"location\": \"Damascus, Mazzeh\",\n      \"avatar_url\": null,\n      \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n    },\n    \"status\": \"preparing\",\n    \"payment_status\": \"paid\",\n    \"location\": \"Damascus, Mazzeh\",\n    \"payment_info\": \"Cash on delivery\",\n    \"total_price\": \"50.00\",\n    \"stock_deducted\": false,\n    \"items\": [\n      {\n        \"id\": 1,\n        \"book_id\": 1,\n        \"book\": {\n          \"id\": 1,\n          \"title\": \"Clean Code\",\n          \"author\": \"Robert C. Martin\",\n          \"category_id\": 1,\n          \"quantity\": 10,\n          \"price\": \"25.00\",\n          \"description\": \"Sample book for testing.\"\n        },\n        \"quantity\": 2,\n        \"unit_price\": \"25.00\",\n        \"return_date\": \"2027-01-10\"\n      }\n    ],\n    \"created_at\": \"2026-12-26T21:00:00.000000Z\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -18,8 +18,8 @@ class BookController extends Controller
     public function index(Request $request)
     {
         $query=Book::query()->with('category');
-        if($request->filled('category-id')){
-            $query->where('category-id',$request->integer('category-id'));
+        if($request->filled('category_id')){
+            $query->where('category_id',$request->integer('category_id'));
         }
         if($request->filled('search')){
             $search = $request->string('search')->toString();

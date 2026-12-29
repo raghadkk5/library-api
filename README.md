@@ -1,59 +1,90 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Library API (Laravel 12 + Sanctum)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+REST API for the book borrowing app (merged project).
 
-## About Laravel
+- **Zakia:** users and auth, orders, stock, Arabic/English support.
+- **Raghad:** categories, books, search, favorites, notifications, reports.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Setup
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+# SQLite is the default: create the file once. For MySQL, edit the DB_* lines in .env instead.
+touch database/database.sqlite
+php artisan migrate --seed
+php artisan storage:link        # needed to serve profile pictures
+php artisan serve
+php artisan test                # run the automated tests
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Demo accounts (created by the seeder):
 
-## Learning Laravel
+| Role | Phone | Password |
+|---|---|---|
+| Admin | 0900000001 | admin1234 |
+| Borrower | 0900000002 | user1234 |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+A ready SQL file is in `docs/library.sql` and the Postman collection in `docs/Library-API-Zakia.postman_collection.json`.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Language
 
-## Laravel Sponsors
+Send `Accept-Language: ar` or `en` (default `en`). Response messages and validation errors are translated (`lang/ar`, `lang/en`).
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Endpoints
 
-### Premium Partners
+Send `Accept: application/json` and, after login, `Authorization: Bearer <token>`.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+| Method | URL | Who | What |
+|---|---|---|---|
+| POST | /api/register | public | Register with phone number, returns token |
+| POST | /api/login | public | Login (admin or borrower) |
+| POST | /api/logout | any user | Delete the current token |
+| GET | /api/profile | any user | Show profile |
+| POST | /api/profile | any user | Update profile (form-data, `avatar` image) |
+| POST | /api/orders | borrower | Create an order with several books |
+| GET | /api/orders | borrower | My orders (`?status=preparing\|shipped\|received`) |
+| GET | /api/orders/{id} | borrower | My order details |
+| PATCH | /api/orders/{id}/receive | borrower | Confirm the order was received (after shipped) |
+| GET | /api/admin/orders | admin | All orders (`?status=` filter) |
+| GET | /api/admin/orders/{id} | admin | Order details |
+| PATCH | /api/admin/orders/{id}/status | admin | Move status: preparing → shipped → received |
+| PATCH | /api/admin/orders/{id}/payment-status | admin | `unpaid` or `paid` |
 
-## Contributing
+### Raghad's endpoints (all need a login; the ones marked admin need an admin account)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Method | URL | Who | What |
+|---|---|---|---|
+| GET | /api/categories, /api/categories/{id} | any user | Categories |
+| GET | /api/books, /api/books/{id} | any user | Books (`?search=`, `?category_id=`, `?available=1`) |
+| GET | /api/favorites | any user | My favorites |
+| POST | /api/favorites/{book}/toggle | any user | Add or remove a favorite |
+| GET | /api/notifications | any user | My notifications |
+| PATCH | /api/notifications/{id}/mark-as-read | any user | Mark as read |
+| POST/PUT/DELETE | /api/admin/categories, /api/admin/books | admin | Manage categories and books |
+| GET | /api/reports/orders, /api/reports/borrowed-books | admin | Reports (`from_date`, `to_date`) |
 
-## Code of Conduct
+## Response format
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Every response (success or error) has the same shape, thanks to `ApiResponseTrait`:
 
-## Security Vulnerabilities
+```json
+{ "status": true,  "message": "Done successfully.", "data": { } }
+{ "status": false, "message": "First error message", "errors": { } }
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Request/response examples for the order and account endpoints are saved inside the Postman collection.
 
-## License
+## Order rules
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Prices are read from the `books` table, never from the request; each item stores the price at order time (`unit_price`).
+- Creating an order checks that the quantities are available but does **not** deduct stock.
+- Stock is deducted automatically when the status becomes `shipped` (`OrderStatusService`), with `lockForUpdate()` and the `stock_deducted` flag so it can never happen twice.
+- Status only moves forward, one step at a time.
+
+## How the two parts are connected
+
+- Creating an order calls `NotificationService::notifyAdminNewOrder()` so the library owner gets a notification.
+- `books.quantity` and `books.price` (Raghad's table) are what the order code uses for stock and prices.
+- `AdminMiddleware` protects every admin route, including Raghad's book, category and report routes.
