@@ -21,7 +21,7 @@ class CategoryController extends Controller
             $search = $request->string('search')->toString();
             $query->where('name', 'like', "%{$search}%");
         }
-        $categories = $query->latest()->grt();
+        $categories = $query->latest()->get();
         return $this->successResponse($categories,'Categories retrieved successfully');
     }
 
