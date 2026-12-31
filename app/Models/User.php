@@ -24,6 +24,8 @@ class User extends Authenticatable
         'password',
         'location',
         'avatar',
+        'email',
+        'email_verified_at',
     ];
 
     /** Every new user is a regular borrower unless a seeder says otherwise. */
@@ -40,6 +42,7 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
             'role' => UserRole::class,
+            'email_verified_at' => 'datetime',
         ];
     }
 

@@ -10,6 +10,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\EmailAuthController;
 
 /*
 |--------------------------------------------------------------------------
@@ -18,6 +19,16 @@ use Illuminate\Support\Facades\Route;
 */
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+Route::prefix('email')->group(function(){
+    Route::post('/register',[EmailAuthController::class,'register']);
+    Route::post('/verify-otp',[EmailAuthController::class,'verifyEmail'])->middleware('throttle:5,1');
+    Route::post('/resend-otp',[EmailAuthController::class,'resendOtp'])->middleware('throttle:5,1');
+    Route::post('/login',[EmailAuthController::class,'login'])->middleware('throttle:10,1');
+});
+
+Route::post('/forgot-password',[EmailAuthController::class,'forgotPassword'])->middleware('throttle:5,1');
+Route::post('/reset-password',[EmailAuthController::class,'resetPassword'])->middleware('throttle:5,1');
 
 /*
 |--------------------------------------------------------------------------
